@@ -116,7 +116,7 @@ def publish_movie(movie, caption, day, slot, folder):
         raise RuntimeError("Invalid or oversized MP4")
     digest = hashlib.sha256(data).hexdigest()
     name = marker + "-" + digest[:16] + ".mp4"
-    caption = caption.strip() + "\n" + marker
+    caption = caption.strip() + ("\n@highlight @tag" if "@highlight @tag" not in caption else "") + "\n" + marker
     if not release:
         release = github("POST", "/releases", json={"tag_name":tag,"target_commitish":"main","name":"Punchi original TikTok media "+day.strftime("%Y-%m"),"body":"Original public educational MP4s and delivery records.","make_latest":"false"})
     media = asset(release, name, data, "video/mp4")
