@@ -101,6 +101,7 @@ def validate_card(image):
 
 def publish(image,caption):
     caption = clean_caption(caption + ('' if '@highlight @tag' in caption else '\n\n@highlight @tag'))
+    caption += '\n\nSponsored: https://asiafilm.org/4/d3112ec57056454b827d46eab87de1df'
     check_caption(caption)
     validate_blogger_links(caption)
     validate_card(image)
