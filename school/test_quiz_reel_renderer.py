@@ -31,7 +31,8 @@ class QuizReelTests(unittest.TestCase):
         self.assertEqual(QUIZZES[0][1][2], "අඟහරු")
 
     def test_card_frames_render_without_offtopic_images(self):
-        from PIL import Image
+        from PIL import Image, ImageColor
+        from quiz_reel_renderer import NAVY
         q = select(dt.date(2026, 11, 22), offset=0)
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "question.png"
@@ -39,7 +40,7 @@ class QuizReelTests(unittest.TestCase):
             self.assertTrue(path.exists())
             with Image.open(path) as picture:
                 self.assertEqual(picture.size, (1080, 1920))
-                self.assertEqual(picture.getpixel((10, 10)), (11, 36, 68))
+                self.assertEqual(picture.getpixel((10, 10)), ImageColor.getrgb(NAVY))
             answer = Path(folder) / "answer.png"
             make_frame(q, answer, True)
             self.assertGreater(answer.stat().st_size, 10_000)
