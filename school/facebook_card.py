@@ -100,7 +100,7 @@ def validate_card(image):
 
 
 def publish(image,caption):
-    caption = clean_caption(caption)
+    caption = clean_caption(caption + ('' if '@highlight @tag' in caption else '\n\n@highlight @tag'))
     check_caption(caption)
     validate_blogger_links(caption)
     validate_card(image)
