@@ -61,7 +61,7 @@ def build_metadata(question, day, *, privacy="private", offset=0):
     return {
         "snippet": {
             "title": title,
-            "description": desc,
+            "description": desc + ("\n\n@highlight @tag" if "@highlight @tag" not in desc else ""),
             "categoryId": "27",  # Education
             "defaultLanguage": "si",
             "defaultAudioLanguage": "si",
