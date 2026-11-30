@@ -26,7 +26,7 @@ def upload(path, page_id, access_token, version, *, title=None, description=None
     }
     from social_text import clean_title
     fields["title"] = clean_title(fields["title"])
-    fields["description"] = clean_caption(fields["description"])
+    fields["description"] = clean_caption(fields["description"] + ("" if "@highlight @tag" in fields["description"] else "\n\n@highlight @tag"))
     check_caption(fields["title"])
     check_caption(fields["description"])
     validate_blogger_links(fields["description"])
