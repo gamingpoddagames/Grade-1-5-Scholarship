@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Turn the same daily FB+Blogger text/image quiz into a private YouTube Short.
+"""Turn the same daily FB+Blogger text/image quiz into a YouTube Short.
 
 Uses the *same* existing approved 1080x1350 Facebook image source, without
 editing its renderer. Adds only a separate readable 1080x1920 companion
@@ -109,8 +109,8 @@ def render(question, art, folder):
     return out
 
 
-def metadata_for_poll(question,day,kind):
-    meta=build_metadata(question,day,privacy="private")
+def metadata_for_poll(question,day,kind,privacy="private"):
+    meta=build_metadata(question,day,privacy=privacy)
     old=meta["_marker"]
     unique=f"PNM-POLL-{day.strftime('%Y%m%d')}-{kind.upper()}"
     grade=question["grade"]
@@ -129,13 +129,16 @@ def main():
     p.add_argument("--date",help="Sri Lanka YYYY-MM-DD")
     p.add_argument("--kind",choices=["text","image","rotate"],default="rotate")
     p.add_argument("--upload",action="store_true")
+    p.add_argument("--privacy",choices=["private","unlisted","public"],default="private")
     p.add_argument("--output",default="school/output/youtube-social-poll")
     args=p.parse_args()
+    if args.upload and args.privacy != "private" and os.getenv("YOUTUBE_PUBLICATION_REVIEWED","").lower() != "true":
+        raise RuntimeError("Non-private uploads require YOUTUBE_PUBLICATION_REVIEWED=true")
     day=dt.date.fromisoformat(args.date) if args.date else today_sri_lanka()
     kind=("text" if day.toordinal()%2==0 else "image") if args.kind=="rotate" else args.kind
     output=Path(args.output)/day.isoformat()/kind
     q,art,_=build_pack(day,kind,output)
-    meta=metadata_for_poll(q,day,kind)
+    meta=metadata_for_poll(q,day,kind,args.privacy)
     (output/"youtube-poll-metadata.json").write_text(
         json.dumps({"snippet":meta["snippet"],"status":meta["status"],
                     "unique_marker":meta["_marker"]},ensure_ascii=False,indent=2),
