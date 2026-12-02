@@ -1,11 +1,1 @@
-Prepare Punchi Nena Maga YouTube Shorts preview for owner channel UCQ2EM8DjUfg3WgzB8r6hYDQ. Generate original Sinhala 1080x1920 MP4 and metadata. This push is preview/render-only; do not upload until the owner completes Google OAuth and enables authorized uploading. Request date: 2026-11-24 Asia/Colombo.
-
-Channel connected to vidIQ and verified on 2026-11-24. Regenerate preview with corrected Grade 4 YouTube title and metadata, and run offline tests before any upload.
-
-SECURE SETUP TEST 2026-11-24: validate new Windows OAuth wizard, strict mfk110 Google Upload Project checking, GitHub Secrets safety, matched channel ID and corrected grade metadata. Event push MUST render preview only; no YouTube upload. Review workflow results before enabling OAuth.
-
-AUTHORIZATION READINESS CHECK 2026-11-24: GitHub Actions should render preview only; display whether YouTube OAuth client ID, secret, refresh token, and upload-enabled variable are configured without revealing secret values. Do not upload a duplicate of the existing private vidIQ Short.
-
-2026-11-24 fast auth check: confirm whether three OAuth secrets and upload flag have been configured; never upload. Verification target UCQ2EM8DjUfg3WgzB8r6hYDQ.
-
-CODE FIRST CLOUD SETUP QA (2026-11-24): run local-mocked tests for school/youtube_cloud_bootstrap.py, exact project OAuth validation, and Windows launcher. This is a PREVIEW-ONLY workflow trigger; do NOT upload a duplicate video. Verified channel UCQ2EM8DjUfg3WgzB8r6hYDQ.
+Owner requests a fresh public YouTube-only upload after successful OAuth and private test. Existing public review and duplicate safeguards apply.
