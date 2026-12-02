@@ -1,1 +1,1 @@
-2026-12-02: Owner-authorized private upload test after OAuth renewal; verify channel and upload receipt, duplicate checks remain enabled.
+Owner updated upload variables after skipped run 46935569703; retry the private integration test with existing duplicate checks.
