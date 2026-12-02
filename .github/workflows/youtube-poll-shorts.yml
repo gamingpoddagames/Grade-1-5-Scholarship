@@ -10,7 +10,7 @@ on:
   workflow_dispatch:
     inputs:
       upload:
-        description: 'Upload this original educational Short to YouTube as PRIVATE?'
+        description: 'Upload this original educational Short to YouTube with configured visibility?'
         type: boolean
         default: false
         required: true
@@ -39,7 +39,7 @@ jobs:
           python -m unittest discover -s school -p 'test_social_poll_pack.py' -v
           python -m unittest discover -s school -p 'test_youtube_poll_shorts.py' -v
           python -m unittest discover -s school -p 'test_youtube_shorts.py' -v
-      - name: Render approved companion; PRIVATE upload only if owner enabled
+      - name: Render approved companion; Upload only if owner enabled
         env:
           YOUTUBE_CLIENT_ID: ${{ secrets.YOUTUBE_CLIENT_ID }}
           YOUTUBE_CLIENT_SECRET: ${{ secrets.YOUTUBE_CLIENT_SECRET }}
@@ -47,15 +47,16 @@ jobs:
           YOUTUBE_CHANNEL_ID: UCQ2EM8DjUfg3WgzB8r6hYDQ
           YOUTUBE_UPLOAD_ENABLED: ${{ vars.YOUTUBE_UPLOAD_ENABLED }}
           YOUTUBE_PRIVACY: ${{ vars.YOUTUBE_PRIVACY }}
+          YOUTUBE_PUBLICATION_REVIEWED: ${{ vars.YOUTUBE_PUBLICATION_REVIEWED }}
           RUN_EVENT: ${{ github.event_name }}
           MANUAL_UPLOAD: ${{ inputs.upload }}
         run: |
           if [[ "$RUN_EVENT" == push || ( "$RUN_EVENT" == workflow_dispatch && "$MANUAL_UPLOAD" != true ) ]]; then
             python school/youtube_poll_shorts.py
-          elif [[ "$YOUTUBE_UPLOAD_ENABLED" == true && "${YOUTUBE_PRIVACY:-private}" == private ]]; then
-            python school/youtube_poll_shorts.py --upload
+          elif [[ "$YOUTUBE_UPLOAD_ENABLED" == true ]]; then
+            python school/youtube_poll_shorts.py --upload --privacy "${YOUTUBE_PRIVACY:-private}"
           else
-            echo "Owner private-upload authorization missing; preview only"
+            echo "Owner upload authorization missing; preview only"
             python school/youtube_poll_shorts.py
           fi
       - uses: actions/upload-artifact@v4
