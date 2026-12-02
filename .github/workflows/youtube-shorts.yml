@@ -94,8 +94,12 @@ jobs:
             PRIVACY="${MANUAL_PRIVACY:-private}"
           fi
           if [[ "$RUN_EVENT" == "push" ]]; then
-            echo "Repository request pushes render a preview only; never silently upload."
-            python school/youtube_shorts.py --render
+            echo "Repository request pushes render previews unless explicitly authorized by the owner public-test marker."
+            if [[ "${{ github.event.head_commit.message }}" == "Owner authorized one public YouTube upload test" && "$YOUTUBE_UPLOAD_ENABLED" == "true" && "$YOUTUBE_PUBLICATION_REVIEWED" == "true" && "$YOUTUBE_PRIVACY" == "public" ]]; then
+              python school/youtube_shorts.py --upload --privacy public --offset 2
+            else
+              python school/youtube_shorts.py --render
+            fi
           elif [[ "$RUN_EVENT" == "workflow_dispatch" && "$MANUAL_UPLOAD" != "true" ]]; then
             echo "Manual preview requested; upload intentionally disabled."
             python school/youtube_shorts.py --render
