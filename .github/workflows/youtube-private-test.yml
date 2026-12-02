@@ -12,7 +12,7 @@ concurrency:
 jobs:
   private-upload-test:
     if: ${{ vars.YOUTUBE_UPLOAD_ENABLED == 'true' && vars.YOUTUBE_PRIVACY == 'private' && vars.YOUTUBE_PUBLICATION_REVIEWED != 'true' }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
@@ -38,7 +38,7 @@ jobs:
           YOUTUBE_UPLOAD_ENABLED: ${{ vars.YOUTUBE_UPLOAD_ENABLED }}
           YOUTUBE_PUBLICATION_REVIEWED: 'false'
         run: |
-          python school/youtube_shorts.py --date 2026-11-24 --offset 1 --upload --privacy private
+          python school/youtube_shorts.py --date 2026-12-02 --offset 3 --upload --privacy private
       - name: Report exact upload outcome
         if: always()
         run: |
