@@ -1,1 +1,3 @@
 Owner requests a fresh public YouTube-only upload after successful OAuth and private test. Existing public review and duplicate safeguards apply.
+
+2026-12-08: Owner confirmed publication review setting; run verified public quiz upload with existing duplicate safeguards.
