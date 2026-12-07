@@ -83,16 +83,17 @@ def publish_youtube(slot, day, title, question, original, folder, blog):
     if privacy not in {"private", "unlisted", "public"}:
         raise RuntimeError("Invalid YouTube privacy setting")
     if privacy != "private" and os.getenv("YOUTUBE_PUBLICATION_REVIEWED", "").lower() != "true":
-        raise RuntimeError("YouTube publication review required for non-private visibility")
+        print("YouTube public upload blocked: owner review required; keeping rendered video and continuing other destinations")
+        return {"status": "publication_review_required", "privacy": privacy}
     if slot == "short":
         meta = build_metadata(question, day, privacy=privacy, offset=3)
         meta["snippet"]["description"] += "\n\n" + blog
         movie = append_outro(original, "youtube", "school")
     else:
-        marker = f"PNM-LESSON-{day:%Y%m%d}"
+        marker = f"PNM-LESSON-{day:%Y%m%d}" + ("-BONUS" if slot == "lesson-bonus" else "")
         meta = {
             "_marker": marker,
-            "snippet": {"title": title, "description": f"පුංචි නැණ මඟ සිංහල පාඩම\n{blog}\n{marker}",
+            "snippet": {"title": title, "description": f"පුංචි නැණ මඟ සිංහල පාඩම\n{blog}\nදෙමාපියනි, තවත් පාඩම් සඳහා අපගේ නාලිකාව Subscribe කරන්න.\n{marker}",
                         "categoryId": "27", "defaultLanguage": "si", "defaultAudioLanguage": "si"},
             "status": {"privacyStatus": privacy, "selfDeclaredMadeForKids": True},
         }
@@ -102,7 +103,7 @@ def publish_youtube(slot, day, title, question, original, folder, blog):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("slot", choices=("image", "short", "paper", "quiz", "quiz-bonus", "lesson"))
+    parser.add_argument("slot", choices=("image", "short", "paper", "quiz", "quiz-bonus", "lesson", "lesson-bonus"))
     parser.add_argument("--date", type=date.fromisoformat, default=today_in_sri_lanka())
     parser.add_argument("--publish", action="store_true")
     args = parser.parse_args()
@@ -145,8 +146,13 @@ def main():
         receipt["pdfs"] = urls
         caption = title + " ප්‍රශ්න පත්‍රය සහ පිළිතුරු PDF දෙකම නොමිලේ ලබාගන්න."
     else:
-        from teaching_video import lesson, render
-        topic, subject, scenes = lesson(day)
+        from teaching_video import lesson, render, mathematics_lesson
+        if slot == "lesson-bonus":
+            topic, scenes = mathematics_lesson(day)
+            subject = "ගණිතය"
+            topic = "අමතර පුහුණුව – " + topic
+        else:
+            topic, subject, scenes = lesson(day)
         lesson_label = "සිංහල ගණිත පාඩම" if subject == "ගණිතය" else "සිංහල පාඩම"
         title, kind = f"{topic} {lesson_label}", "video"
         caption = f"{topic} උදාහරණ සහ පුහුණු ප්‍රශ්න සමඟ ඉගෙන ගනිමු."
@@ -174,13 +180,19 @@ def main():
         fb_id, os.environ["FB_PAGE_ACCESS_TOKEN"].strip(), version, kind)
     receipt_path.write_text(json.dumps(receipt), encoding="utf-8")
     if original:
-        receipt["youtube"] = publish_youtube(slot, day, title, question, original, folder, blog)
+        try:
+            receipt["youtube"] = publish_youtube(slot, day, title, question, original, folder, blog)
+        except Exception as exc:
+            receipt["youtube"] = {"status": "upload_error", "error": type(exc).__name__}
+            print("YouTube upload requires inspection:", type(exc).__name__)
         receipt_path.write_text(json.dumps(receipt), encoding="utf-8")
     if os.getenv("PUNCHI_BUFFER_API_KEY", "").strip():
         from daily_tiktok import mirror_slot
         receipt["tiktok"] = mirror_slot(slot, day, folder, title, caption, question, media, original, blog)
         receipt_path.write_text(json.dumps(receipt), encoding="utf-8")
     print(json.dumps(receipt, ensure_ascii=False))
+    if isinstance(receipt.get("youtube"), dict) and receipt["youtube"].get("status") == "upload_error":
+        raise RuntimeError("YouTube upload failed; other destination receipts retained")
 
 
 if __name__ == "__main__":
