@@ -61,7 +61,7 @@ def build_metadata(question, day, *, privacy="private", offset=0):
     return {
         "snippet": {
             "title": title,
-            "description": desc + ("\n\n@highlight @tag" if "@highlight @tag" not in desc else "") + "\n\nSponsored: https://asiafilm.org/4/d3112ec57056454b827d46eab87de1df",
+            "description": desc + "\n\nදෙමාපියනි, තවත් පාඩම් සඳහා අපගේ YouTube නාලිකාව Subscribe කරන්න.",
             "categoryId": "27",  # Education
             "defaultLanguage": "si",
             "defaultAudioLanguage": "si",
