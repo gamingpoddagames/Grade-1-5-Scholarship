@@ -6,6 +6,7 @@ No off-topic pictures, unrelated image downloads, or fixed example questions.
 """
 from pathlib import Path
 import json
+import hashlib
 import subprocess
 from PIL import Image, ImageDraw
 from brand_assets import font, latin_font
@@ -72,7 +73,17 @@ def make_frame(question, path, reveal):
     question = validate(question)
     image = Image.new("RGB", (WIDTH, HEIGHT), NAVY)
     d = ImageDraw.Draw(image)
-    d.rounded_rectangle((50, 95, 1030, 1835), radius=36, fill=PANEL)
+    # Keep branding, but give every question a reproducible palette and geometry.
+    digest = hashlib.sha256(question["q"].encode("utf-8")).digest()
+    palettes = (("#233f99","#ad245e"),("#146059","#326a9a"),
+                ("#63327f","#a33b68"),("#274d75","#a44724"),
+                ("#4a426d","#337c82"),("#18566e","#8b3666"))
+    panel, option = palettes[digest[0] % len(palettes)]
+    d.rounded_rectangle((50, 95, 1030, 1835), radius=36, fill=panel)
+    for i in range(7):
+        x = 110 + ((digest[i+1]*17) % 810)
+        r = 12 + digest[i+9] % 28
+        d.ellipse((x-r,350-r,x+r,350+r),outline="#aac3dd",width=3)
     if question.get("audience") == "general":
         # Adults/parents/workplace series: no Grade-5 or child-facing claim.
         # All existing Facebook and Blogger Grade 1-5 quiz videos are unchanged.
@@ -93,7 +104,7 @@ def make_frame(question, path, reveal):
         chosen = reveal and i == question["answer"]
         d.rounded_rectangle(
             (95, top, 984, top + 106), radius=17,
-            fill="#198268" if chosen else OPTION)
+            fill="#198268" if chosen else option)
         option_text = f"{chr(65+i)}) {choice}"
         optface, option_lines = fit_lines(
             d, option_text, (47, 44, 41, 38, 35, 32), 795, 1)
