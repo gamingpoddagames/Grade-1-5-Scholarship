@@ -38,14 +38,14 @@ def lesson(day: date):
 
 OUTRO = (
     "පුංචි නැණ මඟ සමඟ ඉගෙන ගනිමු",
-    "තවත් පාඩම් සඳහා පුංචි නැණ මඟ සබ්ස්ක්‍රයිබ් කරන්න. වීඩියෝවට ලයික් කරන්න. හැකි නම් ඔබේ පිළිතුර කමෙන්ට් කරන්න. අපේ ෆේස්බුක් පිටුවත් ෆලෝ කරන්න.",
+    "අද ඉගෙන ගත් දේ නිවසේදී තවත් පුහුණු වෙමු. දෙමාපියනි, තවත් පාඩම් සඳහා පුංචි නැණ මඟ නාලිකාව සබ්ස්ක්‍රයිබ් කරන්න.",
     None, False, 3,
 )
 
 
-def mathematics_lesson(day: date):
-    rng = random.Random(day.toordinal())
-    division = day.toordinal() % 2
+def mathematics_lesson(day: date, bonus=False):
+    rng = random.Random(day.toordinal() + (100000 if bonus else 0))
+    division = (day.toordinal() + int(bonus)) % 2
     title, rule = TOPICS[division]
     pairs = rng.sample([(a, b) for a in range(2, 8) for b in range(2, 9)], 10)
     scenes = [(title, f"අද පුංචි නැණ මඟ පාඩම {title} ගැනයි. {rule} රූපයේ වර්ණ බෝල ගණන් කරමින් අපි උදාහරණ බලමු.", None, False, 3)]
