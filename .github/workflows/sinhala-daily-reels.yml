@@ -3,10 +3,6 @@ on:
   push:
     branches: [main]
     paths: ['school/daily-reel-launch.txt']
-  schedule:
-    - cron: '0 3 * * *'
-    - cron: '30 7 * * *'
-    - cron: '30 12 * * *'
   workflow_dispatch:
     inputs:
       slot:
