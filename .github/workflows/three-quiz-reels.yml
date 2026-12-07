@@ -12,7 +12,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: school-three-reels
+  group: school-photo-crosspost
   cancel-in-progress: false
 jobs:
   three-reels:
