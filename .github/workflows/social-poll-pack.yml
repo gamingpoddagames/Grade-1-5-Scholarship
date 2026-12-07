@@ -1,9 +1,5 @@
 name: Original Sinhala Image/Text Quiz Polls — Facebook Blogger and YouTube Draft
 on:
-  schedule:
-    # 09:45 and 19:45 Asia/Colombo. Evening alternates text and licensed images.
-    - cron: '15 4 * * *'
-    - cron: '15 14 * * *'
   push:
     paths:
       - school/social-poll-request.txt
