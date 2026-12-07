@@ -7,7 +7,7 @@ import os
 from pathlib import Path
 from build_resources import video
 from quiz_topics import select
-from crosspost import Crossposter
+from crosspost import Crossposter, DuplicateContent
 from facebook_video import upload
 from blogger_link_safety import FACEBOOK_LANDING_URL
 from social_text import clean_caption
@@ -47,10 +47,14 @@ def run(day, output, publish=False):
             "\n\nපිළිතුර සිතන්න. වීඩියෝව අවසානයේ නිවැරදි පිළිතුර!\n" +
             FACEBOOK_LANDING_URL)
         caption = clean_caption(caption)
-        blog_url, fb_id = crossposter.publish(
-            question=q, title=title, media_kind="video",
-            media_path=social_movie, caption=caption,
-            version=os.getenv("FB_GRAPH_VERSION", "v27.0"))
+        try:
+            blog_url, fb_id = crossposter.publish(
+                question=q, title=title, media_kind="video",
+                media_path=social_movie, caption=caption,
+                version=os.getenv("FB_GRAPH_VERSION", "v27.0"))
+        except DuplicateContent:
+            print("Previously used question skipped:", i)
+            continue
         print("Crossposted reel", i, blog_url, fb_id)
 
 if __name__ == "__main__":
