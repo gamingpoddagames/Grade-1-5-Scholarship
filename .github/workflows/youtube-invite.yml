@@ -1,0 +1,43 @@
+name: Punchi Nena Maga YouTube invitation
+on:
+  schedule:
+    - cron: '0 12 * * 1,4'
+  push:
+    branches: [main]
+    paths: ['.github/workflows/youtube-invite.yml']
+  workflow_dispatch:
+    inputs:
+      publish:
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: punchi-youtube-invite
+  cancel-in-progress: false
+jobs:
+  invite:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Sinhala fonts and renderer
+        run: |
+          sudo apt-get -qq update
+          sudo apt-get -qq install -y fonts-noto-core fonts-dejavu-core
+          python -m pip install requests 'Pillow>=11,<13' 'fonttools>=4.55,<5' 'gTTS==2.5.4'
+      - name: Render and publish parent-facing invitation
+        env:
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          FB_PAGE_ACCESS_TOKEN: ${{ secrets.FB_PAGE_ACCESS_TOKEN }}
+          PUBLISH_INVITE: ${{ github.event_name == 'schedule' || github.event_name == 'push' || inputs.publish }}
+        run: python school/youtube_invite.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: punchi-youtube-invitation
+          path: promo_output/youtube-invite*
+          retention-days: 14
