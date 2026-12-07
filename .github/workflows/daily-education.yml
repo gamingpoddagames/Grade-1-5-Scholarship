@@ -3,6 +3,7 @@ on:
   schedule:
     # Asia/Colombo is UTC+05:30.
     - cron: '0 2 * * *'
+    - cron: '0 4 * * *'
     - cron: '0 5 * * *'
     - cron: '0 8 * * *'
     - cron: '0 11 * * *'
@@ -23,7 +24,7 @@ on:
     inputs:
       slot:
         type: choice
-        options: [image, short, paper, quiz, quiz-bonus, lesson]
+        options: [image, short, paper, quiz, quiz-bonus, lesson, lesson-bonus]
         default: lesson
       publish:
         type: boolean
@@ -93,6 +94,7 @@ jobs:
           slot="${SLOT:-lesson}"
           case "$CRON" in
             '0 2 * * *') slot=image ;;
+            '0 4 * * *') slot=lesson-bonus ;;
             '0 5 * * *') slot=short ;;
             '0 8 * * *') slot=paper ;;
             '0 11 * * *') slot=quiz ;;
@@ -119,6 +121,6 @@ jobs:
             school/output/daily/*/*.png
             school/output/daily/paper/*.pdf
             school/output/daily/*/*.mp4
-            school/output/daily/lesson/render/teaching-video.mp4
+            school/output/daily/lesson*/render/teaching-video.mp4
           if-no-files-found: warn
           retention-days: 14
