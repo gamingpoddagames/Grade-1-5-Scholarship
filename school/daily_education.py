@@ -13,6 +13,7 @@ from curriculum_pages import SITE, heading
 from daily_papers import rows_for_day
 from supplementary_questions import COURSES, SUPPLEMENTARY_SUBJECTS
 from puzzle_posts import generate, facebook_caption
+from fresh_practice import START as FRESH_START, generate as fresh_generate
 from video_cta import append_outro
 from youtube_shorts import build_metadata, upload
 
@@ -86,7 +87,7 @@ def publish_youtube(slot, day, title, question, original, folder, blog):
         print("YouTube public upload blocked: owner review required; keeping rendered video and continuing other destinations")
         return {"status": "publication_review_required", "privacy": privacy}
     if slot == "short":
-        meta = build_metadata(question, day, privacy=privacy, offset=3)
+        meta = build_metadata(question, day, privacy=privacy, offset=0)
         meta["snippet"]["description"] += "\n\n" + blog
         movie = append_outro(original, "youtube", "school")
     else:
@@ -103,7 +104,7 @@ def publish_youtube(slot, day, title, question, original, folder, blog):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("slot", choices=("image", "short", "paper", "quiz", "quiz-bonus", "lesson", "lesson-bonus"))
+    parser.add_argument("slot", choices=("image", "short", "paper", "quiz", "quiz-bonus", "image-bonus", "image-extra", "lesson", "lesson-bonus"))
     parser.add_argument("--date", type=date.fromisoformat, default=today_in_sri_lanka())
     parser.add_argument("--publish", action="store_true")
     args = parser.parse_args()
@@ -115,7 +116,12 @@ def main():
     receipt_path.write_text(json.dumps(receipt), encoding="utf-8")
     body = labels = image_info = question = media = original = None
     kind = "text"
-    if slot == "image":
+    if slot in {"image", "quiz", "quiz-bonus", "image-bonus", "image-extra"} and day >= FRESH_START:
+        practice_slot = {"image":0, "image-bonus":1, "quiz":2, "quiz-bonus":3, "image-extra":4}[slot]
+        question, media = fresh_generate(day, folder, practice_slot)
+        title = f"අලුත් පුහුණු ප්‍රශ්නය {question['serial'] + 1} – {question['topic']}"
+        caption, kind = question["q"] + "\n\n" + "\n".join(f"{chr(65+i)}) {choice}" for i,choice in enumerate(question["choices"])), "photo"
+    elif slot == "image":
         from visual_quiz import ITEMS, START, select, draw_card
         if (day - START).days < len(ITEMS) * 2:
             question = image_info = select(day)
