@@ -3,16 +3,21 @@ on:
   schedule:
     # Asia/Colombo is UTC+05:30.
     - cron: '0 2 * * *'
+    - cron: '0 3 * * *'
     - cron: '0 4 * * *'
     - cron: '0 5 * * *'
     - cron: '0 8 * * *'
+    - cron: '30 9 * * *'
     - cron: '0 11 * * *'
     - cron: '0 14 * * *'
+    - cron: '0 15 * * *'
   push:
     branches: [main]
     paths:
       - '.github/workflows/daily-education.yml'
       - 'school/daily_education.py'
+      - 'school/fresh_practice.py'
+      - 'school/test_fresh_practice.py'
       - 'school/fresh-crosspost-launch.txt'
       - 'school/teaching_video.py'
       - 'school/sinhala_speech.py'
@@ -24,7 +29,7 @@ on:
     inputs:
       slot:
         type: choice
-        options: [image, short, paper, quiz, quiz-bonus, lesson, lesson-bonus]
+        options: [image, image-bonus, image-extra, short, paper, quiz, quiz-bonus, lesson, lesson-bonus]
         default: lesson
       publish:
         type: boolean
@@ -62,6 +67,7 @@ jobs:
           python -m py_compile school/daily_tiktok.py school/tiktok_publish.py
           python -m unittest discover -s school -p 'test_crosspost.py'
           python -m unittest discover -s school -p 'test_daily_education.py'
+          python -m unittest discover -s school -p 'test_fresh_practice.py'
           python -m unittest discover -s school -p 'test_video_cta.py'
       - name: Render and verify the selected slot
         env:
@@ -94,11 +100,14 @@ jobs:
           slot="${SLOT:-lesson}"
           case "$CRON" in
             '0 2 * * *') slot=image ;;
+            '0 3 * * *') slot=image-bonus ;;
             '0 4 * * *') slot=lesson-bonus ;;
             '0 5 * * *') slot=short ;;
             '0 8 * * *') slot=paper ;;
+            '30 9 * * *') slot=quiz-bonus ;;
             '0 11 * * *') slot=quiz ;;
             '0 14 * * *') slot=lesson ;;
+            '0 15 * * *') slot=image-extra ;;
           esac
           if [[ "$EVENT" == push && "$COMMIT_MESSAGE" == "Publish fresh cross-platform education sample" ]]; then slot=quiz-bonus; PUBLISH=true; fi
           args=("$slot")
