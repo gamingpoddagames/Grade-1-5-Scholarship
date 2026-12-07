@@ -7,7 +7,7 @@ import urllib.request
 from datetime import date
 from pathlib import Path
 
-from crosspost import Crossposter, today_in_sri_lanka, verified_facebook_permalink
+from crosspost import Crossposter, DuplicateContent, today_in_sri_lanka, verified_facebook_permalink
 from curriculum_bank import SUBJECTS, get_questions
 from curriculum_pages import SITE, heading
 from daily_papers import rows_for_day
@@ -178,9 +178,15 @@ def main():
         os.environ[name] = os.getenv(name, "").strip()
     version = os.getenv("FB_GRAPH_VERSION", "v27.0")
     title = f"පුංචි නැණ මඟ | {day} | {title}"
-    blog, fb_id = Crossposter().publish(
-        question=question, title=title, media_kind=kind, media_path=media,
-        caption=caption, image_info=image_info, version=version, body=body, labels=labels)
+    try:
+        blog, fb_id = Crossposter().publish(
+            question=question, title=title, media_kind=kind, media_path=media,
+            caption=caption, image_info=image_info, version=version, body=body, labels=labels)
+    except DuplicateContent:
+        receipt["status"] = "duplicate_skipped"
+        receipt_path.write_text(json.dumps(receipt), encoding="utf-8")
+        print("Previously used question or picture skipped; no crosspost sent.")
+        return
     receipt.update(blogger=blog, facebook_id=fb_id)
     receipt["facebook_url"] = verified_facebook_permalink(
         fb_id, os.environ["FB_PAGE_ACCESS_TOKEN"].strip(), version, kind)
