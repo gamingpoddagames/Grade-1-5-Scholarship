@@ -1,7 +1,5 @@
 name: School Daily Content (No AI)
 on:
-  schedule:
-    - cron: '17 3 * * *'
   push:
     paths:
       - 'school/daily_publisher.py'
