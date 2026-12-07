@@ -78,7 +78,7 @@ def authenticate_blog(token):
         raise RuntimeError("Blog identity mismatch. Publishing stopped to protect other blogs.")
     return result
 
-def list_existing(kind, token):
+def list_existing(kind, token, *, include_bodies=False):
     titles = {}
     endpoint = f"{API}/blogs/{EXPECTED_BLOG_ID}/{kind}"
     statuses = ("live", "draft") if kind == "pages" else ("live", "draft", "scheduled")
@@ -86,7 +86,7 @@ def list_existing(kind, token):
     for status in statuses:
         page_token = None
         while True:
-            params = {"maxResults": 100, "status": status, "fetchBodies": "false"}
+            params = {"maxResults": 100, "status": status, "fetchBodies": "true" if include_bodies and status == "live" else "false"}
             if page_token:
                 params["pageToken"] = page_token
             url = endpoint + "?" + urllib.parse.urlencode(params)
@@ -95,6 +95,8 @@ def list_existing(kind, token):
                 title = (item.get("title") or "").strip()
                 if title and (title not in titles or status == "live"):
                     titles[title] = {"id": str(item.get("id", "")), "status": status}
+                    if include_bodies and status == "live":
+                        titles[title]["content"] = item.get("content", "")
             next_token = data.get("nextPageToken")
             if not next_token:
                 break
