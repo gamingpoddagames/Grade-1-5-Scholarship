@@ -40,9 +40,12 @@ def mirror_slot(slot, day, folder, title, caption, question, media, original, bl
         text += "\n" + question["image_credit"]
         from visual_quiz import image_page
         text += "\n" + image_page(question)
-    if slot == 'lesson':
-        from teaching_video import lesson, render
-        _, _, scenes = lesson(day)
+    if slot in ('lesson', 'lesson-bonus'):
+        from teaching_video import lesson, render, mathematics_lesson
+        if slot == 'lesson-bonus':
+            _, scenes = mathematics_lesson(day, bonus=True)
+        else:
+            _, _, scenes = lesson(day)
         movie = render(scenes, folder / 'portrait', portrait=True, reuse_audio=Path(original).parent if original else None)
     elif original:
         movie = original
