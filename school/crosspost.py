@@ -28,6 +28,49 @@ EMBED_MARKER = "<!-- PNM_FACEBOOK_EMBED -->"
 TRUSTED_FACEBOOK_HOSTS = {"www.facebook.com", "web.facebook.com", "facebook.com"}
 
 
+class DuplicateContent(RuntimeError):
+    """A previously published or reserved question/image must not be reposted."""
+
+
+def normalized(value):
+    return " ".join(unicodedata.normalize("NFC", str(value)).split()).casefold()
+
+
+def content_keys(question, image_info=None):
+    import hashlib
+    if not question:
+        return []
+    prompt = normalized(question.get("q", ""))
+    diagram = question.get("puzzle_display") or question.get("puzzle_circles")
+    if diagram:
+        prompt += "|" + json.dumps(diagram, ensure_ascii=False, sort_keys=True)
+    keys = ["question:" + hashlib.sha256(prompt.encode("utf-8")).hexdigest()] if prompt else []
+    image = (image_info or question).get("image_title")
+    if image:
+        keys.append("image:" + hashlib.sha256(normalized(image.replace("_"," ")).encode("utf-8")).hexdigest())
+    return keys
+
+
+def matches_previous(question, image_info, content):
+    if not question or not content:
+        return False
+    if any("PNM_CONTENT:" + key in content for key in content_keys(question, image_info)):
+        return True
+    # Recognize legacy posts created before content fingerprints were added.
+    plain = normalized(html.unescape(re.sub(r"<[^>]+>", " ", content)))
+    prompt = normalized(question.get("q", ""))
+    diagram = question.get("puzzle_display")
+    if prompt and prompt in plain and not question.get("puzzle_circles"):
+        if not diagram or all(normalized(line) in plain for line in diagram):
+            return True
+    image = (image_info or question).get("image_title")
+    if image:
+        decoded = normalized(urllib.parse.unquote(html.unescape(content)).replace("_"," "))
+        if normalized(image.replace("_"," ")) in decoded:
+            return True
+    return False
+
+
 def article_content(question, *, media_kind, image_info=None):
     choices = question.get("choices", [])
     if not question.get("q") or len(choices) not in (3, 4):
@@ -188,7 +231,7 @@ class Crossposter:
             raise RuntimeError("Facebook Page credentials missing; no Blogger-only post was created")
         self.token = access_token_from_env()
         authenticate_blog(self.token)
-        self.existing = list_existing("posts", self.token)
+        self.existing = list_existing("posts", self.token, include_bodies=True)
 
     def get(self, item_id):
         return request_json(
@@ -211,6 +254,9 @@ class Crossposter:
             article = self.get(previous["id"])
             validate_blog_url(article.get("url"))
             return article, False
+        for existing_title, record in self.existing.items():
+            if existing_title != title and matches_previous(question, image_info, record.get("content", "")):
+                raise DuplicateContent("Question or original photo already present in Blogger; Facebook repost skipped")
         payload = {
             "kind": "blogger#post",
             "blog": {"id": EXPECTED_BLOG_ID},
@@ -219,13 +265,14 @@ class Crossposter:
                         if body is None else body + optional_sponsored_block() + "\n<!-- PNM_FACEBOOK_STATE:READY -->"),
             "labels": labels or ["සිංහල ප්‍රශ්න", "Grade 1-5", "Facebook Quiz"]
         }
+        payload["content"] += "".join("\n<!-- PNM_CONTENT:" + key + " -->" for key in content_keys(question, image_info))
         article = request_json(
             f"{API}/blogs/{EXPECTED_BLOG_ID}/posts?isDraft=false",
             access_token=self.token, method="POST", payload=payload)
         if not article.get("id"):
             raise RuntimeError("Blogger did not confirm new article creation")
         validate_blog_url(article.get("url"))
-        self.existing[title] = {"id": str(article["id"]), "status": "live"}
+        self.existing[title] = {"id": str(article["id"]), "status": "live", "content": payload["content"]}
         print("Matching Blogger article published:", article["url"])
         return article, True
 
