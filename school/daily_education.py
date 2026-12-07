@@ -148,7 +148,7 @@ def main():
     else:
         from teaching_video import lesson, render, mathematics_lesson
         if slot == "lesson-bonus":
-            topic, scenes = mathematics_lesson(day)
+            topic, scenes = mathematics_lesson(day, bonus=True)
             subject = "ගණිතය"
             topic = "අමතර පුහුණුව – " + topic
         else:
