@@ -71,7 +71,7 @@ def build_metadata(question, day, *, privacy="private", offset=0):
         "status": {
             "privacyStatus": privacy,
             # This quiz stream is explicitly directed to primary-school children.
-            "selfDeclaredMadeForKids": True,
+            "selfDeclaredMadeForKids": fulae,
         },
         "_marker": marker,
     }
