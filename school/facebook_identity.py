@@ -6,7 +6,8 @@ import urllib.error
 import urllib.request
 
 
-EXPECTED_PAGE_ID = "61597924522955"
+# Graph API Page ID, distinct from the public profile URL number.
+EXPECTED_PAGE_ID = "1522993640895048"
 
 
 def verify_page(version):

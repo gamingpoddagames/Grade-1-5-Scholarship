@@ -12,7 +12,7 @@ No ChatGPT or paid AI API required. 14 reviewed sample questions repeat after 14
 Each run uploads these as a GitHub Actions artifact (30-day retention).
 
 ## Enable Facebook publication
-Create GitHub Actions repository secrets **FB_PAGE_ID** = 61597924522955 and **FB_PAGE_ACCESS_TOKEN** = a valid Page token.
+Create GitHub Actions repository secrets **FB_PAGE_ID** = 1522993640895048 and **FB_PAGE_ACCESS_TOKEN** = a valid Page token. Use the Page ID shown by Meta’s token debugger. The public profile URL uses 61597924522955.
 The Page must be administered by the token holder and the Meta app must have sufficient permissions (including pages_manage_posts and any required approval). No credentials are saved to repository files.
 When both secrets exist, scheduled runs try to publish through the Meta Graph API. If they don't, scheduled runs generate files only.
 Manual runs default to **publish=false**, making tests safe. A manual run with publish=true posts publicly, if credentials are configured.

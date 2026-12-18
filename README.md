@@ -22,7 +22,7 @@
 - Website workflow: .github/workflows/pages.yml
 
 ## Secrets
-Set `FB_PAGE_ID` = `61597924522955`, and a valid `FB_PAGE_ACCESS_TOKEN`, in **this repository's** Actions secrets. Do not commit your token or paste it publicly.
+Set `FB_PAGE_ID` = `1522993640895048`, and a valid `FB_PAGE_ACCESS_TOKEN`, in **this repository's** Actions secrets. Do not commit your token or paste it publicly. Use the Page ID shown by Meta’s token debugger. The public profile URL uses 61597924522955.
 
 Manual runs default to publish=false. Scheduled runs publish only if both secrets exist.
 A successful workflow run alone is not proof of Facebook publishing; verify `Facebook post published:` in the logs.
