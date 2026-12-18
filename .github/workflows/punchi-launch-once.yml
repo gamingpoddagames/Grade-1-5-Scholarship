@@ -1,0 +1,61 @@
+name: Verify new Page and publish one Sinhala welcome
+on:
+  push:
+    branches: ['ops/punchi-welcome-1522993640895048']
+    paths: ['.github/workflows/punchi-launch-once.yml']
+permissions:
+  contents: read
+concurrency:
+  group: punchi-launch-1522993640895048
+  cancel-in-progress: false
+jobs:
+  welcome:
+    if: github.run_attempt == '1' && github.event.head_commit.message == 'Welcome families to the new Punchi Nana Maga Page once'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Confirm exact Page and check for prior delivery before one post
+        working-directory: school
+        env:
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          FB_PAGE_ACCESS_TOKEN: ${{ secrets.FB_PAGE_ACCESS_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          import json, re, urllib.request, urllib.parse, urllib.error
+          from facebook_identity import verify_page
+          page, token = verify_page("v27.0")
+          if page != "1522993640895048":
+              raise SystemExit("Wrong destination. No post made.")
+          def graph(path, message=None):
+              body = None if message is None else urllib.parse.urlencode({"message":message}).encode()
+              req = urllib.request.Request("https://graph.facebook.com/v27.0/"+path, data=body, headers={"Authorization":"Bearer "+token})
+              try:
+                  with urllib.request.urlopen(req, timeout=30) as response:
+                      return json.load(response)
+              except urllib.error.HTTPError as e:
+                  try: code = json.load(e)["error"]["code"]
+                  except Exception: code = None
+                  raise SystemExit(f"Meta HTTP {e.code}, code {code if type(code) is int else 'unknown'}") from None
+          opening = "පුංචි නැණ මඟේ අලුත් පිටුවට ආයුබෝවන්!"
+          message = "\n\n".join(["📚 "+opening,
+              "අද දරුවා එක්ක මේ පුංචි ගණන විසඳලා බලමු. පැන්සල් 12ක් ළමයින් 3 දෙනෙකුට සමානව බෙදුවොත් එක් අයෙකුට පැන්සල් කීයක් ලැබෙයිද?",
+              "✏️ පැන්සල් එක බැගින් ගොඩවල් තුනකට බෙදන්න. හැම ගොඩකම පැන්සල් 4යි. ඒ කියන්නේ 12 ÷ 3 = 4යි.",
+              "1–5 ශ්‍රේණි සඳහා නොමිලේ පුහුණු ප්‍රශ්න පත්‍ර සහ පිළිතුරු මෙතැනින් ලබාගන්න 👇\nhttps://gamingpoddagames.github.io/Grade-1-5-Scholarship/#papers"])
+          rows = graph(page+"/published_posts?fields=id,message&limit=100")["data"]
+          if any(opening in row.get("message","") for row in rows):
+              raise SystemExit("Already posted. Skipping.")
+          if len(rows)>=100:
+              raise SystemExit("Review older posts first")
+          ident = graph(page+"/feed",message)["id"]
+          if not re.fullmatch(page+r"_\d+",ident):
+              raise SystemExit("Check Page before any retry")
+          print("Accepted:",ident,flush=True)
+          check = graph(ident+"?fields=id,message,permalink_url")
+          if check["id"] != ident or opening not in check["message"]:
+              raise SystemExit("Readback mismatch")
+          url = check.get("permalink_url","").split("?")[0]
+          print("Confirmed:",url if re.fullmatch(r"https://www\.facebook\.com/[\w./-]+",url) else ident)
+          PY
