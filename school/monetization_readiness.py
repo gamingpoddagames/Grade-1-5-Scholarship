@@ -8,7 +8,7 @@ import os
 import re
 
 BASE="https://gamingpoddagames.github.io/Grade-1-5-Scholarship/"
-FB="https://www.facebook.com/profile.php?id=61596326146776"
+FB="https://www.facebook.com/profile.php?id=61597924522955"
 CSS="""body{font-family:'Noto Sans Sinhala','Nirmala UI',sans-serif;max-width:890px;line-height:1.85;margin:auto;padding:22px;background:#f2f8fc;color:#183654}header,article{background:#fff;border-radius:18px;padding:24px;margin-bottom:18px;box-shadow:0 4px 18px #10385015}h1{color:#115e98}h2{color:#087a76}a{color:#086ca5}nav a{margin-right:15px}.notice{border-left:4px solid #087a76;background:#eff8f4;padding:12px 18px}"""
 PAGES=[
 ("contact","සම්බන්ධ වන්න",[

@@ -12,7 +12,7 @@ from curriculum_bank import get_questions, SUBJECTS
 from parent_learning_guides import GUIDES, render_guide
 
 SITE="https://gamingpoddagames.github.io/Grade-1-5-Scholarship/"
-FB="https://www.facebook.com/profile.php?id=61596326146776"
+FB="https://www.facebook.com/profile.php?id=61597924522955"
 INTRO={
 "math": "ගණිතය ඉගෙනීමේදී අංක මතක තබාගැනීම පමණක් නොව, පිළිතුර සොයාගත් ආකාරය පැහැදිලි කිරීම ද වැදගත්ය. මුලින් වස්තු, කාසි හෝ කුඩා සටහන් යොදා ගැටලුව තේරුම් ගන්න.",
 "sinhala": "සිංහල භාෂාව අධ්‍යයනයේදී අකුරු නිවැරදිව කියවීම, අලුත් වචනවල අර්ථය කතා කිරීම සහ සරල වාක්‍ය රචනා කිරීම එකට පුහුණු වීම ප්‍රයෝජනවත්ය.",
@@ -98,7 +98,7 @@ https://support.google.com/adsense/answer/7584263
 https://support.google.com/adsense/answer/10502938
 
 Free content library: https://gamingpoddagames.github.io/Grade-1-5-Scholarship/
-Contact for parents/teachers: https://www.facebook.com/profile.php?id=61596326146776
+Contact for parents/teachers: https://www.facebook.com/profile.php?id=61597924522955
 
 No guarantee of AdSense approval, page views, ad impressions or earnings.
 """
