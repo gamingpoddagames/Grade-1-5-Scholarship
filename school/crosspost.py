@@ -7,6 +7,7 @@ delivery ledger. PENDING remote sends are never blindly retried.
 """
 import html
 import os
+from facebook_identity import verify_page
 import re
 import unicodedata
 import urllib.parse
@@ -332,6 +333,9 @@ class Crossposter:
                         if body is None else clean_caption(full_caption))
         check_caption(full_caption)
 
+        # Authentication failures must leave the Blogger receipt READY.
+        page, token = verify_page(version)
+
         # Reserve the single remote attempt in durable Blogger state *first*.
         pending_content = STATE.sub("<!-- PNM_FACEBOOK_STATE:PENDING -->",
                                     article["content"], count=1)
@@ -339,7 +343,7 @@ class Crossposter:
         if media_kind == "video":
             from facebook_video import upload
             object_id = upload(
-                media_path, os.environ["FB_PAGE_ID"], os.environ["FB_PAGE_ACCESS_TOKEN"],
+                media_path, page, token,
                 version, title=title, description=full_caption)
         elif media_kind == "photo":
             from facebook_card import publish
@@ -347,8 +351,7 @@ class Crossposter:
         else:
             from daily_publisher import publish
             object_id = publish(
-                full_caption, os.environ["FB_PAGE_ID"],
-                os.environ["FB_PAGE_ACCESS_TOKEN"], version)
+                full_caption, page, token, version)
         if not object_id:
             raise RuntimeError("Facebook did not return a confirmed object ID")
         print("Facebook delivery confirmed:", object_id)

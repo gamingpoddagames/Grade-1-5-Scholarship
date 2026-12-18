@@ -3,6 +3,7 @@
 import argparse
 from blogger_link_safety import validate_blogger_links
 import os
+from facebook_identity import verify_page
 from pathlib import Path
 from facebook_card import publish as publish_photo
 from facebook_video import upload as upload_video
@@ -16,8 +17,8 @@ def main():
     folder=Path(a.output)
     caption=(folder/"facebook-caption.txt").read_text(encoding="utf-8")
     validate_blogger_links(caption)
-    if not (os.environ.get("FB_PAGE_ID") and os.environ.get("FB_PAGE_ACCESS_TOKEN")):
-        raise RuntimeError("No authorized Facebook Page token: leaving media as artifact only")
+    version = os.getenv("FB_GRAPH_VERSION", "v27.0")
+    page, token = verify_page(version)
     if a.kind=="photo":
         image=folder/"school-website-invite.png"
         if not image.is_file():raise RuntimeError("Photo file missing")
@@ -26,8 +27,7 @@ def main():
         video=folder/"school-promo.mp4"
         if not video.is_file():raise RuntimeError("Video missing")
         branded=append_outro(video,"facebook","general")
-        upload_video(branded,os.environ["FB_PAGE_ID"],os.environ["FB_PAGE_ACCESS_TOKEN"],
-                     os.getenv("FB_GRAPH_VERSION","v27.0"),title="පුංචි නැණ මඟ — නොමිලේ සිංහල පාඩම්",
+        upload_video(branded, page, token, version, title="පුංචි නැණ මඟ — නොමිලේ සිංහල පාඩම්",
                      description=caption)
 
 if __name__=="__main__":main()

@@ -70,6 +70,7 @@ class CrosspostingTests(unittest.TestCase):
             media.write_bytes(b"fake-media-for-mocked-upload")
             with patch.dict(os.environ, {"FB_PAGE_ID": "123",
                                          "FB_PAGE_ACCESS_TOKEN": "private"}, clear=False), \
+                 patch("crosspost.verify_page", return_value=("123", "private")), \
                  patch("facebook_video.upload", return_value="9876") as upload, \
                  patch("crosspost.verified_facebook_permalink", return_value=FB_URL):
                 blog, fb_id = poster.publish(
@@ -82,6 +83,16 @@ class CrosspostingTests(unittest.TestCase):
         self.assertTrue(any("STATE:PENDING" in x for x in contents))
         self.assertIn("STATE:PUBLISHED:9876", contents[-1])
         self.assertIn("plugins/video.php", contents[-1])
+
+    def test_bad_token_does_not_reserve_delivery(self):
+        poster, contents = self.fake_poster()
+        with patch("crosspost.verify_page", side_effect=RuntimeError("invalid token")), patch("facebook_video.upload") as upload:
+            with self.assertRaisesRegex(RuntimeError, "invalid token"):
+                poster.publish(question=Q, title="Today", media_kind="video",
+                               media_path=__file__, caption="test")
+            upload.assert_not_called()
+        self.assertEqual(len(contents), 1)
+        self.assertIn("STATE:READY", contents[0])
 
     def test_uncertain_remote_send_is_never_repeated(self):
         poster, contents = self.fake_poster("PENDING")

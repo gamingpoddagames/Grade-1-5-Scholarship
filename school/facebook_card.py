@@ -105,8 +105,8 @@ def publish(image,caption):
     check_caption(caption)
     validate_blogger_links(caption)
     validate_card(image)
-    page=os.getenv("FB_PAGE_ID")
-    token=os.getenv("FB_PAGE_ACCESS_TOKEN")
+    page=os.getenv("FB_PAGE_ID", "").strip()
+    token=os.getenv("FB_PAGE_ACCESS_TOKEN", "").strip()
     if not page or not token:
         print("Card post skipped: Facebook Page credentials missing.")
         return
