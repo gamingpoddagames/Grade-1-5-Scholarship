@@ -6,11 +6,16 @@ import urllib.error
 import urllib.request
 
 
+EXPECTED_PAGE_ID = "61597924522955"
+
+
 def verify_page(version):
     page = os.getenv("FB_PAGE_ID", "").strip()
     token = os.getenv("FB_PAGE_ACCESS_TOKEN", "").strip()
     if not re.fullmatch(r"[0-9]+", page) or not token or any(c.isspace() for c in token):
         raise RuntimeError("Check FB_PAGE_ID and FB_PAGE_ACCESS_TOKEN in Actions secrets")
+    if page != EXPECTED_PAGE_ID:
+        raise RuntimeError("FB_PAGE_ID does not match the new Punchi Nana Maga Page. No Facebook delivery attempted.")
     if not re.fullmatch(r"v[0-9]+\.[0-9]+", version):
         raise RuntimeError("Invalid FB_GRAPH_VERSION")
     request = urllib.request.Request(

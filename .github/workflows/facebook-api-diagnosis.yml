@@ -24,6 +24,8 @@ jobs:
           if any(c.isspace() for c in token): raise SystemExit('Token contains internal whitespace; replace secret securely')
           if not token or not re.fullmatch(r'[0-9]+',page):
               raise SystemExit('Missing token or invalid Page ID')
+          if page != '61597924522955':
+              raise SystemExit('FB_PAGE_ID does not match the intended Punchi Nana Maga Page. Check both Page secrets.')
           ok=False
           for version in ('v27.0','v26.0','v25.0','v24.0',''):
               prefix=version+'/' if version else ''
