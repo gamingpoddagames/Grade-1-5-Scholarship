@@ -1,5 +1,6 @@
 """Parent-facing invitation to the verified education YouTube channel."""
 import os
+from facebook_identity import verify_page
 from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -40,13 +41,14 @@ def main():
     if os.getenv("PUBLISH_INVITE") != "true":
         print("Invitation preview only")
         return
-    page = os.environ["FB_PAGE_ID"].strip()
-    token = os.environ["FB_PAGE_ACCESS_TOKEN"].strip()
-    base = "https://graph.facebook.com/v27.0/" + page
-    params = {"access_token":token,"fields":"id,message","limit":100}
+    version = os.getenv("FB_GRAPH_VERSION", "v27.0")
+    page, token = verify_page(version)
+    base = f"https://graph.facebook.com/{version}/{page}"
+    headers = {"Authorization": "Bearer " + token}
+    params = {"fields":"id,message","limit":100}
     # A successful read is required before posting; never blindly repeat a post.
     for _ in range(5):
-        r = requests.get(base+"/published_posts",params=params,timeout=(8,30))
+        r = requests.get(base+"/published_posts",params=params,headers=headers,timeout=(8,30))
         if not r.ok:
             raise RuntimeError("Facebook duplicate check failed: HTTP "+str(r.status_code))
         data = r.json()
@@ -63,7 +65,7 @@ def main():
         # Check only the recent 500 posts, not unbounded historical history.
         pass
     with path.open("rb") as photo:
-        r = requests.post(base+"/photos",data={"access_token":token,"message":caption},
+        r = requests.post(base+"/photos",headers=headers,data={"message":caption},
                           files={"source":photo},timeout=(8,60))
     if not r.ok:
         raise RuntimeError("Facebook invitation rejected: HTTP "+str(r.status_code))

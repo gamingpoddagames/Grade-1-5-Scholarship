@@ -4,6 +4,7 @@ import argparse
 from blogger_link_safety import FACEBOOK_LANDING_URL, validate_blogger_links
 import json
 import os
+from facebook_identity import verify_page
 from pathlib import Path
 import urllib.error
 import urllib.request
@@ -56,12 +57,9 @@ def main():
     parser=argparse.ArgumentParser()
     parser.add_argument("--video",required=True)
     args=parser.parse_args()
-    page_id=os.environ.get("FB_PAGE_ID","")
-    token=os.environ.get("FB_PAGE_ACCESS_TOKEN","")
-    if not page_id or not token:
-        print("Video upload skipped: missing Facebook Page secrets.")
-        return
-    upload(args.video,page_id,token,os.getenv("FB_GRAPH_VERSION","v27.0"))
+    version = os.getenv("FB_GRAPH_VERSION", "v27.0")
+    page_id, token = verify_page(version)
+    upload(args.video, page_id, token, version)
 
 if __name__=="__main__":
     main()
