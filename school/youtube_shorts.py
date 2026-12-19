@@ -9,6 +9,7 @@ import argparse
 import datetime as dt
 import json
 import os
+import re
 from pathlib import Path
 
 BLOG = "https://punchinanamaga.blogspot.com/"
@@ -130,7 +131,8 @@ def assert_not_duplicate(service, channel, marker, title, *, reuse_existing=Fals
             **({"pageToken": token} if token else {})).execute()
         for item in response.get("items", []):
             snippet = item.get("snippet", {})
-            marker_found = marker in snippet.get("description", "")
+            marker_found = re.search(r"(?<![A-Za-z0-9_-])" + re.escape(marker) +
+                                     r"(?![A-Za-z0-9_-])", snippet.get("description", ""))
             if reuse_existing and marker_found:
                 video_id = snippet.get("resourceId", {}).get("videoId")
                 if video_id:

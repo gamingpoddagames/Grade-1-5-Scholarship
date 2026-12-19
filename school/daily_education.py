@@ -3,6 +3,7 @@ import argparse
 import html
 import json
 import os
+import random
 import urllib.request
 from datetime import date
 from pathlib import Path
@@ -76,6 +77,27 @@ def verify_pdf(url):
     print("Verified PDF:", url)
 
 
+# Keep existing article/receipt identities for historical dates.
+SHORT_CUTOVER = date(2026, 12, 20)
+
+
+def daily_short_question(day):
+    if day < SHORT_CUTOVER:
+        from quiz_topics import select
+        return select(day, offset=3)
+    batch, position = divmod((day - SHORT_CUTOVER).days, 8)
+    children, each = 2 + position, 5 + batch
+    total = children * each
+    options = [each, each - 1, each + 2, each + 3]
+    random.Random(day.toordinal()).shuffle(options)
+    return {
+        "grade": 5, "topic": "බෙදීම",
+        "q": f"පැන්සල් {total}ක් ළමයින් {children} දෙනෙකුට සමානව බෙදුවොත් එක් අයෙකුට කීයක් ලැබේද?",
+        "choices": list(map(str, options)), "answer": options.index(each),
+        "explanation": f"{total} ÷ {children} = {each}",
+    }
+
+
 def publish_youtube(slot, day, title, question, original, folder, blog):
     if os.getenv("YOUTUBE_UPLOAD_ENABLED", "").lower() != "true":
         print("YouTube upload disabled by repository configuration")
@@ -88,6 +110,11 @@ def publish_youtube(slot, day, title, question, original, folder, blog):
         return {"status": "publication_review_required", "privacy": privacy}
     if slot == "short":
         meta = build_metadata(question, day, privacy=privacy, offset=0)
+        if day >= SHORT_CUTOVER:
+            marker = f"PNM-DAILY-QUIZ-{day:%Y%m%d}"
+            snippet = meta["snippet"]
+            snippet["description"] = snippet["description"].replace(meta["_marker"], marker)
+            meta["_marker"] = marker
         meta["snippet"]["description"] += "\n\n" + blog
         movie = append_outro(original, "youtube", "school")
     else:
@@ -138,9 +165,8 @@ def main():
             title = "අමතර " + title
         caption, kind = facebook_caption(question), "photo"
     elif slot == "short":
-        from quiz_topics import select
         from quiz_reel_renderer import render_quiz_video
-        question = select(day, offset=3)
+        question = daily_short_question(day)
         original = render_quiz_video(question, folder)
         media = append_outro(original, "facebook", "school")
         title, caption, kind = "සිංහල කෙටි වීඩියෝ ප්‍රශ්නය", question["q"], "video"

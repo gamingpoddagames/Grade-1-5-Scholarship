@@ -67,6 +67,7 @@ jobs:
           python -m py_compile school/daily_tiktok.py school/tiktok_publish.py
           python -m unittest discover -s school -p 'test_crosspost.py'
           python -m unittest discover -s school -p 'test_daily_education.py'
+          python -m unittest discover -s school -p 'test_connector_routes.py'
           python -m unittest discover -s school -p 'test_fresh_practice.py'
           python -m unittest discover -s school -p 'test_video_cta.py'
       - name: Render and verify the selected slot
@@ -121,6 +122,9 @@ jobs:
             args+=(--date "$PREVIEW_DATE")
           fi
           python school/daily_education.py "${args[@]}"
+      - name: Check daily Short video and narration without publishing
+        if: github.event_name == 'push'
+        run: python school/daily_education.py short --date 2026-12-20
       - name: Save publishing receipts and previews
         if: always()
         uses: actions/upload-artifact@v4

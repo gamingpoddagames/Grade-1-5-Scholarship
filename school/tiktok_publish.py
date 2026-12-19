@@ -87,12 +87,16 @@ def verify_post(key, channel, post_id, caption):
             time.sleep(10)
     raise RuntimeError("Buffer post is not yet verified sent; reconcile rather than recreate")
 
+def delivery_marker(day, slot):
+    if slot not in {"adult", "image", "image-bonus", "image-extra", "short", "paper", "quiz", "quiz-bonus", "lesson", "lesson-bonus", "lesson-portrait", "short-extra"}:
+        raise ValueError("Unknown TikTok slot")
+    return "PNM-TIKTOK-" + day.isoformat() + ("" if slot == "adult" else "-" + slot)
+
+
 def publish_movie(movie, caption, day, slot, folder):
+    marker = delivery_marker(day, slot)
     key = os.environ["PUNCHI_BUFFER_API_KEY"].strip()
     channel = connected_channel(key)
-    if slot not in {"adult", "image", "short", "paper", "quiz", "quiz-bonus", "lesson", "lesson-bonus", "lesson-portrait", "short-extra"}:
-        raise ValueError("Unknown TikTok slot")
-    marker = "PNM-TIKTOK-" + day.isoformat() + ("" if slot == "adult" else "-" + slot)
     folder = Path(folder)
     folder.mkdir(parents=True, exist_ok=True)
     tag = "tiktok-media-" + day.strftime("%Y-%m")
