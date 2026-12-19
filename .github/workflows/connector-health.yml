@@ -35,7 +35,18 @@ jobs:
         run: |
           python - <<'PY'
           try:
-              from facebook_identity import verify_page; verify_page('v27.0')
+              import requests
+              from facebook_identity import verify_page
+              page, token = verify_page('v27.0')
+              # Match the invitation duplicate check without recording any post text.
+              response = requests.get(
+                  f'https://graph.facebook.com/v27.0/{page}/published_posts',
+                  headers={'Authorization': 'Bearer ' + token},
+                  params={'fields': 'id,message', 'limit': 1}, timeout=(8, 30))
+              response.raise_for_status()
+              if not isinstance(response.json().get('data'), list):
+                  raise RuntimeError('Cannot check previous posts')
+              print('Verified Page identity and published posts access')
           except Exception as exc:
               raise SystemExit("Could not verify Facebook Page (" + type(exc).__name__ + ")") from None
           PY
@@ -50,7 +61,8 @@ jobs:
         run: |
           python - <<'PY'
           try:
-              from blogger_publisher import access_token_from_env, authenticate_blog; authenticate_blog(access_token_from_env())
+              from blogger_publisher import access_token_from_env, authenticate_blog
+              authenticate_blog(access_token_from_env())
           except Exception as exc:
               raise SystemExit("Could not verify Blogger blog (" + type(exc).__name__ + ")") from None
           PY
@@ -65,7 +77,8 @@ jobs:
         run: |
           python - <<'PY'
           try:
-              from youtube_shorts import youtube_service_from_env; youtube_service_from_env()
+              from youtube_shorts import youtube_service_from_env
+              youtube_service_from_env()
           except Exception as exc:
               raise SystemExit("Could not verify YouTube channel (" + type(exc).__name__ + ")") from None
           PY
@@ -78,7 +91,9 @@ jobs:
         run: |
           python - <<'PY'
           try:
-              from tiktok_buffer_check import connected_channel; import os; connected_channel(os.environ['PUNCHI_BUFFER_API_KEY'].strip())
+              import os
+              from tiktok_buffer_check import connected_channel
+              connected_channel(os.environ['PUNCHI_BUFFER_API_KEY'].strip())
           except Exception as exc:
               raise SystemExit("Could not verify TikTok via Buffer (" + type(exc).__name__ + ")") from None
           PY
